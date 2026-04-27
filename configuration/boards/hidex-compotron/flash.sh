@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-MCU=/dev/btt-octopus-pro-h723-11
+MCU=/dev/hidex-compotron
 if [ "$EUID" -ne 0 ]
   then echo "ERROR: Please run as root"
   exit

@@ -9,7 +9,7 @@
   "firmwareBinaryName": "firmware-hidex-compotron.bin",
   "compileScript": "compile.sh",
   "flashScript": "flash.sh",
-  "flashInstructions": "Pray and Hope.",
+  "flashInstructions": "Pray and Hope",
   "documentationLink": "google.de",
   "fourPinFanConnectorCount": 8,
   "driverCount": 9,
