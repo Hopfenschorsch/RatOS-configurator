@@ -24,6 +24,9 @@ export const MCUPicker: React.FC<MCUStepScreenProps> = (props) => {
 	);
 
 	const isBoardDetected = toolhead ? selectedToolboard?.detected : selectedControlboard?.detected;
+	// T0 can always run from the controlboard. T1 only if the controlboard supports native IDEX (no toolboard).
+	const canClearToolboard =
+		toolhead?.getMotionAxis() === PrinterAxis.x || selectedControlboard?.supportsNativeIdex === true;
 
 	const categorizedCards = categorizeList(
 		cards.filter((c) => {
@@ -104,7 +107,7 @@ export const MCUPicker: React.FC<MCUStepScreenProps> = (props) => {
 					</div>
 					<div className="flex items-center gap-4">
 						<div>
-							{toolhead && toolhead.getMotionAxis() === PrinterAxis.x && selectedToolboard != null && (
+							{toolhead && canClearToolboard && selectedToolboard != null && (
 								<Button onClick={() => setSelectedBoard(null)} variant="danger">
 									Clear selection
 								</Button>
