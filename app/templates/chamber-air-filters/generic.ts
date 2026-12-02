@@ -13,5 +13,6 @@ export const renderTemplate: RenderTemplateFn = (ctx) => {
 [fan_generic filter]
 pin: !${ctx.getPrefixedPinFromAlias('chamber_filter_4p_fan_pin')}
 enable_pin: ${ctx.getPrefixedPinFromAlias('chamber_filter_4p_fan_enable_pin')}
+${ctx.utils.getFourPinFanExtraLines().join('\n')}
 `;
 };
