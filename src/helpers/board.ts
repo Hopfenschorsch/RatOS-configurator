@@ -14,3 +14,12 @@ export const getBoardChipId = (board: Board, toolhead?: ToolheadHelper<any> | nu
 	}
 	return board.id + (toolhead ? `-${toolhead.getSerialSuffix()}` : '');
 };
+
+/**
+ * Extra lines for fan sections on the dedicated 4-pin fan headers of the given board.
+ * Boards with `fourPinFanZeroSpeedPwmHigh` keep the PWM signal high while the fan is off
+ * (fan option `zero_speed_pwm_high`, only supported by the Hopfenschorsch/klipper fork).
+ */
+export const getFourPinFanExtraLines = (board?: Board | null): string[] => {
+	return board?.fourPinFanZeroSpeedPwmHigh === true ? ['zero_speed_pwm_high: True'] : [];
+};

@@ -11,7 +11,7 @@ import {
 	stripDriverSections,
 } from '@/server/helpers/metadata';
 import { ToolheadHelper } from '@/helpers/toolhead';
-import { getBoardSerialPath } from '@/helpers/board';
+import { getBoardSerialPath, getFourPinFanExtraLines } from '@/helpers/board';
 import { PrinterAxis } from '@/zods/motion';
 import { PrinterConfiguration } from '@/zods/printer-configuration';
 import type { RenderPinsFn } from '@/server/helpers/klipper-config';
@@ -503,6 +503,7 @@ export class ToolheadGenerator<IsToolboard extends boolean> extends ToolheadHelp
 				if (this.getControlboardToolPin('4p_fan_part_cooling_enable_pin') != null) {
 					result.push(`enable_pin: ${this.getControlboardToolPin('4p_fan_part_cooling_enable_pin')}`);
 				}
+				result.push(...getFourPinFanExtraLines(controlboard));
 				break;
 			case '2pin-toolboard':
 				board = toolboard;
@@ -612,6 +613,7 @@ export class ToolheadGenerator<IsToolboard extends boolean> extends ToolheadHelp
 				if (this.getControlboardToolPin('4p_toolhead_cooling_enable_pin') != null) {
 					result.push(`enable_pin: ${this.getControlboardToolPin('4p_toolhead_cooling_enable_pin')}`);
 				}
+				result.push(...getFourPinFanExtraLines(controlboard));
 				break;
 			case '2pin-toolboard':
 				board = toolboard;

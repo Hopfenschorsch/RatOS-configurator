@@ -20,6 +20,7 @@
 	"fourPinFanConnectorCount": 8,
 	"alternativePT1000Resistor": 2195,
 	"supportsNativeIdex": true,
+	"fourPinFanZeroSpeedPwmHigh": true,
 	"dfu": {
 		"flashDevice": "0483:df11",
 		"dfuBootImage": "dfubooting.drawio.png",

@@ -476,6 +476,10 @@
 			"description": "How many 4 pin fan connectors this board has",
 			"type": "number"
 		},
+		"fourPinFanZeroSpeedPwmHigh": {
+			"description": "Render `zero_speed_pwm_high: True` for fans on the dedicated 4-pin fan headers. Requires a Klipper version that supports this fan option (Hopfenschorsch/klipper).",
+			"type": "boolean"
+		},
 		"supportsNativeIdex": {
 			"description": "Whether this controlboard can drive a second toolhead (T1) directly without a toolboard. The board config must define the e1_* and t1_* pin aliases.",
 			"type": "boolean"

@@ -12,7 +12,7 @@ import {
 } from '@/server/helpers/metadata';
 import { PrinterSizeDefinition } from '@/zods/printer';
 import { ToolheadGenerator } from '@/server/helpers/config-generation/toolhead';
-import { getBoardSerialPath } from '@/helpers/board';
+import { getBoardSerialPath, getFourPinFanExtraLines } from '@/helpers/board';
 import { ToolOrAxis } from '@/zods/toolhead';
 import {
 	type Board,
@@ -90,6 +90,9 @@ export const constructKlipperConfigUtils = async (config: PrinterConfiguration) 
 		toolboardDriverCount,
 		getControlboardPins: () => {
 			return { ...cbPins };
+		},
+		getFourPinFanExtraLines: () => {
+			return getFourPinFanExtraLines(config.controlboard);
 		},
 		requireControlboardPin(pin: keyof ControlPins<false>) {
 			if (this.getControlboardPins()[pin] == null) {
@@ -1124,6 +1127,7 @@ export const constructKlipperConfigHelpers = async (
 					if (utils.getControlboardPins()['4p_controller_board_enable_pin'] != null) {
 						result.push(`enable_pin: ${utils.getControlboardPins()['4p_controller_board_enable_pin']}`);
 					}
+					result.push(...getFourPinFanExtraLines(config.controlboard));
 					break;
 				default:
 					throw new Error(`Unsupported controller fan option "${config.controllerFan.title}"`);

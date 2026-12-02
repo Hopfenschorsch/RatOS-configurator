@@ -371,6 +371,7 @@ export const Board = z
 		extruderlessConfig: z.string().optional(),
 		fourPinFanConnectorCount: z.number().optional(),
 		supportsNativeIdex: z.boolean().optional(),
+		fourPinFanZeroSpeedPwmHigh: z.boolean().optional(),
 		driverVoltages: Voltage.array().default([24]),
 		hasMcuTempSensor: z.boolean().default(true),
 		thermistorPullup: z.number().default(4700),
