@@ -1,0 +1,150 @@
+{
+	"$schema": "../board-definition.schema.json",
+	"boardImageFileName": "board.webp",
+	"manualFileName": "manual.pdf",
+	"wireDiagramFileName": "wiring.drawio.svg",
+	"name": "Hidex Compotron",
+	"manufacturer": "Hidex",
+	"id": "hidex-compotron",
+	"firmwareBinaryName": "firmware-hidex-compotron.bin",
+	"compileScript": "compile.sh",
+	"flashScript": "flash.sh",
+	"flashInstructions": "Pray and Hope",
+	"documentationLink": "google.de",
+	"driverCount": 9,
+	"driverVoltages": [
+		24,
+		36,
+		48
+	],
+	"fourPinFanConnectorCount": 8,
+	"alternativePT1000Resistor": 2195,
+	"supportsNativeIdex": true,
+	"dfu": {
+		"flashDevice": "0483:df11",
+		"dfuBootImage": "dfubooting.drawio.png",
+		"instructions": [
+			"Connect the board via USB to the Raspberry Pi",
+			"Make sure the board is powered on",
+			"Press and hold the BOOT0 button",
+			"Press and release the RESET button, then release BOOT0"
+		],
+		"hasBoot0Jumper": false
+	},
+	"motorSlots": {
+		"MOTOR0": {
+			"title": "MOTOR 0 (X0)",
+			"enable_pin": "PD4",
+			"step_pin": "PD5",
+			"dir_pin": "PD6",
+			"uart_pin": "PD3",
+			"cs_pin": "PD3",
+			"diag_pin": "PE14",
+			"endstop_pin": "PE14",
+			"spi_software_mosi_pin": "PB15",
+			"spi_software_miso_pin": "PB14",
+			"spi_software_sclk_pin": "PB13"
+		},
+		"MOTOR1": {
+			"title": "MOTOR 1 (X1)",
+			"enable_pin": "PD0",
+			"step_pin": "PD2",
+			"dir_pin": "PD1",
+			"uart_pin": "PC12",
+			"cs_pin": "PC12",
+			"diag_pin": "PE12",
+			"endstop_pin": "PE12",
+			"spi_software_mosi_pin": "PB15",
+			"spi_software_miso_pin": "PB14",
+			"spi_software_sclk_pin": "PB13"
+		},
+		"MOTOR2": {
+			"title": "MOTOR 2 (Y0)",
+			"enable_pin": "PA15",
+			"step_pin": "PC11",
+			"dir_pin": "PC10",
+			"uart_pin": "PA14",
+			"cs_pin": "PA14",
+			"diag_pin": "PE13",
+			"endstop_pin": "PE13",
+			"spi_software_mosi_pin": "PB15",
+			"spi_software_miso_pin": "PB14",
+			"spi_software_sclk_pin": "PB13"
+		},
+		"MOTOR3": {
+			"title": "MOTOR 3 (Y1)",
+			"enable_pin": "PA9",
+			"step_pin": "PA10",
+			"dir_pin": "PA13",
+			"uart_pin": "PA8",
+			"cs_pin": "PA8",
+			"diag_pin": "PE15",
+			"endstop_pin": "PE15",
+			"spi_software_mosi_pin": "PB15",
+			"spi_software_miso_pin": "PB14",
+			"spi_software_sclk_pin": "PB13"
+		},
+		"MOTOR4": {
+			"title": "MOTOR 4 (Z0)",
+			"enable_pin": "PC7",
+			"step_pin": "PC9",
+			"dir_pin": "PC8",
+			"uart_pin": "PC6",
+			"cs_pin": "PC6",
+			"spi_software_mosi_pin": "PB15",
+			"spi_software_miso_pin": "PB14",
+			"spi_software_sclk_pin": "PB13"
+		},
+		"MOTOR5": {
+			"title": "MOTOR 5 (Z1)",
+			"enable_pin": "PG6",
+			"step_pin": "PG8",
+			"dir_pin": "PG7",
+			"uart_pin": "PG5",
+			"cs_pin": "PG5",
+			"spi_software_mosi_pin": "PB15",
+			"spi_software_miso_pin": "PB14",
+			"spi_software_sclk_pin": "PB13"
+		},
+		"MOTOR6": {
+			"title": "MOTOR 6 (Z2)",
+			"enable_pin": "PG2",
+			"step_pin": "PG4",
+			"dir_pin": "PG3",
+			"uart_pin": "PD15",
+			"cs_pin": "PD15",
+			"spi_software_mosi_pin": "PB15",
+			"spi_software_miso_pin": "PB14",
+			"spi_software_sclk_pin": "PB13"
+		},
+		"MOTOR7": {
+			"title": "MOTOR 7 (E0)",
+			"enable_pin": "PD12",
+			"step_pin": "PD14",
+			"dir_pin": "PD13",
+			"uart_pin": "PD11",
+			"cs_pin": "PD11",
+			"spi_software_mosi_pin": "PB15",
+			"spi_software_miso_pin": "PB14",
+			"spi_software_sclk_pin": "PB13"
+		},
+		"MOTOR8": {
+			"title": "MOTOR 8 (E1)",
+			"enable_pin": "PD8",
+			"step_pin": "PD10",
+			"dir_pin": "PD9",
+			"uart_pin": "PB12",
+			"cs_pin": "PB12",
+			"spi_software_mosi_pin": "PB15",
+			"spi_software_miso_pin": "PB14",
+			"spi_software_sclk_pin": "PB13"
+		}
+	},
+	"stepperSPI": {
+		"software": {
+			"sclk": "PB13",
+			"mosi": "PB15",
+			"miso": "PB14"
+		}
+	}
+}
