@@ -6,6 +6,14 @@ import type { PartialToolheadConfiguration } from '@/zods/toolhead';
 import { Strong } from '@/components/ui/typography';
 import React from 'react';
 
+/**
+ * Whether the given toolhead is the second IDEX toolhead and the controlboard can drive it natively (without a toolboard).
+ */
+const isNativeIdexToolhead = (
+	config?: PartialPrinterConfiguration | null,
+	toolheadConfig?: (PartialToolheadConfiguration & { axis: null | PrinterAxis }) | null,
+) => toolheadConfig?.axis === PrinterAxis.dual_carriage && config?.controlboard?.supportsNativeIdex === true;
+
 export const fanHelp = (
 	<>
 		<p>
@@ -24,7 +32,12 @@ export const partFanOptions = (
 	toolheadConfig?: (PartialToolheadConfiguration & { axis: null | PrinterAxis }) | null,
 ): z.infer<typeof Fan>[] => {
 	const fans: z.infer<typeof Fan>[] = [];
-	if (toolheadConfig == null || toolheadConfig?.axis === PrinterAxis.x || toolheadConfig?.axis === null) {
+	if (
+		toolheadConfig == null ||
+		toolheadConfig?.axis === PrinterAxis.x ||
+		toolheadConfig?.axis === null ||
+		isNativeIdexToolhead(config, toolheadConfig)
+	) {
 		fans.push({
 			id: '2pin' as const,
 			title: 'Input Voltage PWM',
@@ -89,7 +102,7 @@ export const hotendFanOptions = (
 	toolheadConfig?: (PartialToolheadConfiguration & { axis: null | PrinterAxis }) | null,
 ): z.infer<typeof Fan>[] => {
 	const fans: z.infer<typeof Fan>[] = [];
-	if (toolheadConfig == null || toolheadConfig?.axis === PrinterAxis.x) {
+	if (toolheadConfig == null || toolheadConfig?.axis === PrinterAxis.x || isNativeIdexToolhead(config, toolheadConfig)) {
 		fans.push({
 			id: '2pin' as const,
 			title: 'Input Voltage PWM',

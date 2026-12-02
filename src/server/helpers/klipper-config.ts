@@ -275,7 +275,13 @@ export const constructKlipperConfigUtils = async (config: PrinterConfiguration) 
 					if (this.getToolhead(1).hasToolboard()) {
 						return 'e';
 					}
-					throw new Error(`No toolboard found for T1, e1 prefix is not supported`);
+					if (this.getControlboardPins().e1_step_pin != null) {
+						// Controlboard drives T1 natively (no toolboard), see `supportsNativeIdex`.
+						return 'e1';
+					}
+					throw new Error(
+						`No toolboard found for T1 and the controlboard does not define e1_* pins, e1 prefix is not supported`,
+					);
 				}
 				return prefix.data;
 			}
@@ -1114,6 +1120,9 @@ export const constructKlipperConfigHelpers = async (
 					if (utils.getControlboardPins()['4p_controller_board_tach_pin'] != null) {
 						result.push(`tachometer_pin: ^${utils.getControlboardPins()['4p_controller_board_tach_pin']}`);
 						result.push(`tachometer_poll_interval: 0.0005`);
+					}
+					if (utils.getControlboardPins()['4p_controller_board_enable_pin'] != null) {
+						result.push(`enable_pin: ${utils.getControlboardPins()['4p_controller_board_enable_pin']}`);
 					}
 					break;
 				default:
