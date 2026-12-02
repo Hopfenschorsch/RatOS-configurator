@@ -18,6 +18,16 @@ import type { RenderPinsFn } from '@/server/helpers/klipper-config';
 import { getLogger } from '@/server/helpers/logger';
 import { Board } from '@/zods/boards';
 
+type ControlboardToolPinAlias =
+	| 'fan_part_cooling_pin'
+	| 'fan_toolhead_cooling_pin'
+	| '4p_fan_part_cooling_pin'
+	| '4p_fan_part_cooling_tach_pin'
+	| '4p_fan_part_cooling_enable_pin'
+	| '4p_toolhead_cooling_pin'
+	| '4p_toolhead_cooling_tach_pin'
+	| '4p_toolhead_cooling_enable_pin';
+
 export class ToolheadGenerator<IsToolboard extends boolean> extends ToolheadHelper<IsToolboard> {
 	private toolboardPins: PinMapZodFromBoard<IsToolboard, false> | null;
 	private controlboardPins?: PinMapZodFromBoard<false, IsToolboard>;
@@ -60,6 +70,23 @@ export class ToolheadGenerator<IsToolboard extends boolean> extends ToolheadHelp
 				`Toolhead ${this.getTool()} is configured to use the controlboard for ${pin}, but the controlboard does not define a pin with that name.`,
 			);
 		}
+	}
+	/**
+	 * Resolves a toolhead specific controlboard pin alias.
+	 * T0 uses the plain alias (e.g. `fan_part_cooling_pin`), other toolheads use the tool prefixed alias
+	 * (e.g. `t1_fan_part_cooling_pin`), which is only defined by controlboards that support native IDEX.
+	 */
+	public getControlboardToolPinAlias(alias: ControlboardToolPinAlias): keyof ControlPins<false> {
+		if (this.getTool() === 0) {
+			return alias;
+		}
+		return `t${this.getTool()}_${alias}` as keyof ControlPins<false>;
+	}
+	public getControlboardToolPin(alias: ControlboardToolPinAlias): string | undefined {
+		return this.controlboardPins?.[this.getControlboardToolPinAlias(alias)] ?? undefined;
+	}
+	public requireControlboardToolPin(alias: ControlboardToolPinAlias) {
+		this.requireControlboardPin(this.getControlboardToolPinAlias(alias));
 	}
 	public requireToolboardPin(pin: keyof ToolboardPins<true>) {
 		if (this.toolboardPins?.[pin] == null) {
@@ -143,6 +170,15 @@ export class ToolheadGenerator<IsToolboard extends boolean> extends ToolheadHelp
 		let pin: string;
 		switch (this.getXEndstop().id) {
 			case 'endstop':
+				if (this.getMotionAxis() === PrinterAxis.dual_carriage) {
+					if (this.controlboardPins?.dual_carriage_endstop_pin == null) {
+						throw new Error(
+							`Toolhead ${this.getTool()} is configured to use the controlboard for the x endstop, but the controlboard has no dual_carriage_endstop_pin`,
+						);
+					}
+					pin = this.controlboardPins.dual_carriage_endstop_pin;
+					break;
+				}
 				if (this.controlboardPins?.x_endstop_pin == null) {
 					throw new Error(
 						`Toolhead ${this.getTool()} is configured to use the controlboard for the x endstop, but the controlboard has no x_endstop_pin`,
@@ -435,9 +471,9 @@ export class ToolheadGenerator<IsToolboard extends boolean> extends ToolheadHelp
 		switch (this.getPartFan().id) {
 			case '2pin':
 				board = controlboard;
-				this.requireControlboardPin('fan_part_cooling_pin');
+				this.requireControlboardToolPin('fan_part_cooling_pin');
 				result.push(`# 2-pin fan connected to 2-pin header on ${controlboard.name} - input voltage pwm`);
-				result.push(`pin: ${this.controlboardPins?.fan_part_cooling_pin}`);
+				result.push(`pin: ${this.getControlboardToolPin('fan_part_cooling_pin')}`);
 				if (controlboard.partCoolingFan?.inputVoltagePwmCycleTime != null) {
 					const vc = controlboard.partCoolingFan.inputVoltagePwmCycleTime;
 					if (vc.comment) {
@@ -448,20 +484,23 @@ export class ToolheadGenerator<IsToolboard extends boolean> extends ToolheadHelp
 				break;
 			case '4pin':
 				board = controlboard;
-				this.requireControlboardPin('fan_part_cooling_pin');
+				this.requireControlboardToolPin('fan_part_cooling_pin');
 				result.push(`# 4-pin fan connected to 2-pin header on ${controlboard.name} - digital pwm`);
-				result.push(`pin: !${this.controlboardPins?.fan_part_cooling_pin}`);
+				result.push(`pin: !${this.getControlboardToolPin('fan_part_cooling_pin')}`);
 				result.push(`cycle_time:  0.00004`);
 				break;
 			case '4pin-dedicated':
 				board = controlboard;
-				this.requireControlboardPin('4p_fan_part_cooling_pin');
+				this.requireControlboardToolPin('4p_fan_part_cooling_pin');
 				result.push(`# 4-pin fan connected to 4-pin header on ${controlboard.name} - digital pwm`);
-				result.push(`pin: ${this.controlboardPins?.['4p_fan_part_cooling_pin']}`);
+				result.push(`pin: ${this.getControlboardToolPin('4p_fan_part_cooling_pin')}`);
 				result.push(`cycle_time:  0.00004`);
-				if (this.controlboardPins?.['4p_fan_part_cooling_tach_pin'] != null) {
-					result.push(`tachometer_pin: ^${this.controlboardPins?.['4p_fan_part_cooling_tach_pin']}`);
+				if (this.getControlboardToolPin('4p_fan_part_cooling_tach_pin') != null) {
+					result.push(`tachometer_pin: ^${this.getControlboardToolPin('4p_fan_part_cooling_tach_pin')}`);
 					result.push('tachometer_poll_interval: 0.0005');
+				}
+				if (this.getControlboardToolPin('4p_fan_part_cooling_enable_pin') != null) {
+					result.push(`enable_pin: ${this.getControlboardToolPin('4p_fan_part_cooling_enable_pin')}`);
 				}
 				break;
 			case '2pin-toolboard':
@@ -541,9 +580,9 @@ export class ToolheadGenerator<IsToolboard extends boolean> extends ToolheadHelp
 		switch (this.getHotendFan().id) {
 			case '2pin':
 				board = controlboard;
-				this.requireControlboardPin('fan_toolhead_cooling_pin');
+				this.requireControlboardToolPin('fan_toolhead_cooling_pin');
 				result.push(`# 2-pin fan connected to 2-pin header on ${controlboard.name} - input voltage pwm`);
-				result.push(`pin: ${this.controlboardPins?.fan_toolhead_cooling_pin}`);
+				result.push(`pin: ${this.getControlboardToolPin('fan_toolhead_cooling_pin')}`);
 				if (controlboard.toolheadCoolingFan?.inputVoltagePwmCycleTime != null) {
 					const vc = controlboard.toolheadCoolingFan.inputVoltagePwmCycleTime;
 					if (vc.comment) {
@@ -554,20 +593,23 @@ export class ToolheadGenerator<IsToolboard extends boolean> extends ToolheadHelp
 				break;
 			case '4pin':
 				board = controlboard;
-				this.requireControlboardPin('fan_toolhead_cooling_pin');
+				this.requireControlboardToolPin('fan_toolhead_cooling_pin');
 				result.push(`# 4-pin fan connected to 2-pin header on ${controlboard.name} - digital pwm`);
-				result.push(`pin: !${this.controlboardPins?.fan_toolhead_cooling_pin}`);
+				result.push(`pin: !${this.getControlboardToolPin('fan_toolhead_cooling_pin')}`);
 				result.push(`cycle_time: 0.00004`);
 				break;
 			case '4pin-dedicated':
 				board = controlboard;
-				this.requireControlboardPin('4p_toolhead_cooling_pin');
+				this.requireControlboardToolPin('4p_toolhead_cooling_pin');
 				result.push(`# 4-pin fan connected to 4-pin header on ${controlboard.name} - digital pwm`);
-				result.push(`pin: ${this.controlboardPins?.['4p_toolhead_cooling_pin']}`);
+				result.push(`pin: ${this.getControlboardToolPin('4p_toolhead_cooling_pin')}`);
 				result.push(`cycle_time: 0.00004`);
-				if (this.controlboardPins?.['4p_toolhead_cooling_tach_pin'] != null) {
-					result.push(`tachometer_pin: ^${this.controlboardPins?.['4p_toolhead_cooling_tach_pin']}`);
+				if (this.getControlboardToolPin('4p_toolhead_cooling_tach_pin') != null) {
+					result.push(`tachometer_pin: ^${this.getControlboardToolPin('4p_toolhead_cooling_tach_pin')}`);
 					result.push('tachometer_poll_interval: 0.0005');
+				}
+				if (this.getControlboardToolPin('4p_toolhead_cooling_enable_pin') != null) {
+					result.push(`enable_pin: ${this.getControlboardToolPin('4p_toolhead_cooling_enable_pin')}`);
 				}
 				break;
 			case '2pin-toolboard':
