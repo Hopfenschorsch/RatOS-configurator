@@ -22,6 +22,14 @@ export const xEndstopOptions = (
 			],
 		});
 	}
+	if (toolheadConfig?.axis === PrinterAxis.dual_carriage && config?.controlboard?.supportsNativeIdex === true) {
+		// Controlboards with native IDEX support provide a dedicated dual carriage endstop port.
+		endstops.push({
+			id: 'endstop' as const,
+			title: 'Physical Endstop',
+			badge: [{ color: 'purple', children: config?.controlboard?.name ?? 'Control Board' }],
+		});
+	}
 	if (toolheadConfig?.axis === PrinterAxis.x) {
 		endstops.push({
 			id: 'endstop' as const,

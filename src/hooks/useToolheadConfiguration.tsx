@@ -91,15 +91,18 @@ export const useToolheadConfiguration = <T extends boolean = true>(
 					if (th.toolboard == null && th.xEndstop.id === 'endstop-toolboard') {
 						th.xEndstop = defaultXEndstop;
 					}
+					// Pass the controlboard so boards with native IDEX support can offer controlboard fans for T1.
+					const fanControlboard = await snapshot.getPromise(ControlboardState);
+					const fanConfig = fanControlboard != null ? { controlboard: fanControlboard } : null;
 					if (th.partFan?.id.endsWith('-toolboard')) {
-						const newFan = partFanOptions(null, th).shift();
+						const newFan = partFanOptions(fanConfig, th).shift();
 						if (newFan == null) {
 							throw new Error(`No part fan options available for current T${th.toolNumber} configuration`);
 						}
 						th.partFan = newFan;
 					}
 					if (th.hotendFan?.id.endsWith('-toolboard')) {
-						const newFan = hotendFanOptions(null, th).shift();
+						const newFan = hotendFanOptions(fanConfig, th).shift();
 						if (newFan == null) {
 							throw new Error(`No hotend fan options available for current T${th.toolNumber} configuration`);
 						}
