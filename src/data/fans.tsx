@@ -102,7 +102,11 @@ export const hotendFanOptions = (
 	toolheadConfig?: (PartialToolheadConfiguration & { axis: null | PrinterAxis }) | null,
 ): z.infer<typeof Fan>[] => {
 	const fans: z.infer<typeof Fan>[] = [];
-	if (toolheadConfig == null || toolheadConfig?.axis === PrinterAxis.x || isNativeIdexToolhead(config, toolheadConfig)) {
+	if (
+		toolheadConfig == null ||
+		toolheadConfig?.axis === PrinterAxis.x ||
+		isNativeIdexToolhead(config, toolheadConfig)
+	) {
 		fans.push({
 			id: '2pin' as const,
 			title: 'Input Voltage PWM',

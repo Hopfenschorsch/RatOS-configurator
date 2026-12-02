@@ -80,7 +80,9 @@ export class ToolheadGenerator<IsToolboard extends boolean> extends ToolheadHelp
 		if (this.getTool() === 0) {
 			return alias;
 		}
-		return `t${this.getTool()}_${alias}` as keyof ControlPins<false>;
+		const toolAlias = `t${this.getTool()}_${alias}` as keyof ControlPins<false>;
+		// Fall back to the plain alias for boards that don't define tool specific pins (previous behaviour).
+		return this.controlboardPins?.[toolAlias] != null ? toolAlias : alias;
 	}
 	public getControlboardToolPin(alias: ControlboardToolPinAlias): string | undefined {
 		return this.controlboardPins?.[this.getControlboardToolPinAlias(alias)] ?? undefined;
@@ -170,12 +172,11 @@ export class ToolheadGenerator<IsToolboard extends boolean> extends ToolheadHelp
 		let pin: string;
 		switch (this.getXEndstop().id) {
 			case 'endstop':
-				if (this.getMotionAxis() === PrinterAxis.dual_carriage) {
-					if (this.controlboardPins?.dual_carriage_endstop_pin == null) {
-						throw new Error(
-							`Toolhead ${this.getTool()} is configured to use the controlboard for the x endstop, but the controlboard has no dual_carriage_endstop_pin`,
-						);
-					}
+				if (
+					this.getMotionAxis() === PrinterAxis.dual_carriage &&
+					this.controlboardPins?.dual_carriage_endstop_pin != null
+				) {
+					// Boards with native IDEX support have a dedicated endstop port for the dual carriage.
 					pin = this.controlboardPins.dual_carriage_endstop_pin;
 					break;
 				}
