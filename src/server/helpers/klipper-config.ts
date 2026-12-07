@@ -1185,7 +1185,7 @@ export const constructKlipperConfigHelpers = async (
 				`[delayed_gcode _RATOS_WATER_PUMP_ON]`,
 				`initial_duration: 1`,
 				`gcode:`,
-				`\tSET_FAN_SPEED FAN=water_pump SPEED=1`,
+				`	SET_FAN_SPEED FAN=water_pump SPEED=1`,
 				``,
 				`# The radiator fan runs as soon as one of the water cooled hotends is above heater_temp.`,
 				`[heater_fan water_radiator]`,
