@@ -686,7 +686,16 @@ const generateKlipperConfiguration = async <T extends boolean>(
 
 export const compareSettings = async (newSettings: SerializedPrinterConfiguration): Promise<FilesToWriteWithState> => {
 	const environment = serverSchema.parse(process.env);
-	const oldFiles = hasLastPrinterSettings() ? await getFilesToWrite(await getLastPrinterSettings()) : [];
+	let oldFiles: Awaited<ReturnType<typeof getFilesToWrite>> = [];
+	if (hasLastPrinterSettings()) {
+		try {
+			oldFiles = await getFilesToWrite(await getLastPrinterSettings());
+		} catch (e) {
+			// The previously saved settings may no longer be valid (e.g. an option was removed from a board
+			// definition). Don't block saving the new configuration, just compare against nothing.
+			getLogger().warn(e, 'Failed to load last printer settings for comparison, treating all files as new.');
+		}
+	}
 	const newFiles = await getFilesToWrite(await deserializePrinterConfiguration(newSettings));
 	const addedFiles = await Promise.all(
 		newFiles
