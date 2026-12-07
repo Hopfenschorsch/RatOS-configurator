@@ -1160,10 +1160,54 @@ export const constructKlipperConfigHelpers = async (
 			const result = await renderTemplateAsync(config.chamberAirFilter, { utils, extrasGenerator });
 			return result?.trim() ?? '';
 		},
+		renderWaterCooling(heaters: string[]) {
+			const pins = utils.getControlboardPins();
+			utils.requireControlboardPin('water_pump_pin');
+			utils.requireControlboardPin('water_pump_enable_pin');
+			utils.requireControlboardPin('water_radiator_fan_pin');
+			utils.requireControlboardPin('water_radiator_fan_enable_pin');
+			const extraLines = getFourPinFanExtraLines(config.controlboard);
+			const result: string[] = [
+				`# Water cooling for ${heaters.join(', ')} on ${config.controlboard.name}`,
+				`# The pump always runs at full speed while Klipper is running (also on shutdown).`,
+				`[fan_generic water_pump]`,
+				`pin: ${pins.water_pump_pin}`,
+				`enable_pin: ${pins.water_pump_enable_pin}`,
+				`cycle_time: 0.00004`,
+				`shutdown_speed: 1`,
+			];
+			if (pins.water_pump_tach_pin != null) {
+				result.push(`tachometer_pin: ^${pins.water_pump_tach_pin}`, `tachometer_poll_interval: 0.0005`);
+			}
+			result.push(...extraLines);
+			result.push(
+				``,
+				`[delayed_gcode _RATOS_WATER_PUMP_ON]`,
+				`initial_duration: 1`,
+				`gcode:`,
+				`\tSET_FAN_SPEED FAN=water_pump SPEED=1`,
+				``,
+				`# The radiator fan runs as soon as one of the water cooled hotends is above heater_temp.`,
+				`[heater_fan water_radiator]`,
+				`heater: ${heaters.join(', ')}`,
+				`heater_temp: 50.0`,
+				`fan_speed: 1.0`,
+				`shutdown_speed: 1`,
+				`pin: ${pins.water_radiator_fan_pin}`,
+				`enable_pin: ${pins.water_radiator_fan_enable_pin}`,
+				`cycle_time: 0.00004`,
+			);
+			if (pins.water_radiator_fan_tach_pin != null) {
+				result.push(`tachometer_pin: ^${pins.water_radiator_fan_tach_pin}`, `tachometer_poll_interval: 0.0005`);
+			}
+			result.push(...extraLines);
+			return result.join('\n');
+		},
 		renderFans(opts?: { hotendFanSpeed?: number }) {
 			const result: string[] = [];
 			const multipleToolheadPartFans = utils.getToolheads().filter((th) => th.getPartFan()).length > 1;
-			const multipleToolheadHotendFans = utils.getToolheads().filter((th) => th.getHotendFan()).length > 1;
+			const multipleToolheadHotendFans =
+				utils.getToolheads().filter((th) => th.getHotendFan() && th.getHotendFan()?.id !== 'water-cooling').length > 1;
 			// Part fan
 			result.push(`# Part cooling fan`);
 			if (multipleToolheadPartFans) {
@@ -1192,6 +1236,15 @@ export const constructKlipperConfigHelpers = async (
 					.map((th) => th.renderHotendFan(multipleToolheadHotendFans, config.controlboard, opts))
 					.join('\n'),
 			);
+			// Water cooling (pump + radiator) for water cooled hotends
+			const waterCooledHeaters = utils
+				.getToolheads()
+				.filter((th) => th.getHotendFan()?.id === 'water-cooling')
+				.map((th) => th.getExtruderAxis().toLocaleLowerCase());
+			if (waterCooledHeaters.length > 0) {
+				result.push(``);
+				result.push(this.renderWaterCooling(waterCooledHeaters));
+			}
 			// Controller fan
 			result.push(``);
 			result.push(`# Controller cooling fan`);

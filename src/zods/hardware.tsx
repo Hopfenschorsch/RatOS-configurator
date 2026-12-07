@@ -126,6 +126,7 @@ export const Fan = z.object({
 		'2pin-toolboard',
 		'4pin-toolboard',
 		'4pin-dedicated-toolboard',
+		'water-cooling',
 		'none',
 	]),
 	title: z.string(),

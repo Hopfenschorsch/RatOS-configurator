@@ -572,6 +572,10 @@ export class ToolheadGenerator<IsToolboard extends boolean> extends ToolheadHelp
 		controlboard: Board,
 		opts?: { hotendFanSpeed?: number },
 	) {
+		if (this.getHotendFan().id === 'water-cooling') {
+			// Water cooled hotends share one pump + radiator, rendered once by renderFans().
+			return `# ${this.getToolCommand()} hotend is water cooled (see water cooling section)`;
+		}
 		const toolboard = this.getToolboard();
 		let result: string[] = [
 			`[heater_fan toolhead_cooling_fan${multipleToolheadHotendFans ? `_${this.getShortToolName()}` : ''}]`,

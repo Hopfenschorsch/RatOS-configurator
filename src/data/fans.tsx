@@ -119,15 +119,24 @@ export const hotendFanOptions = (
 		});
 	}
 	if (
-		(config?.controlboard?.fourPinFanConnectorCount != null && config.controlboard.fourPinFanConnectorCount > 2) ||
-		(config?.controlboard?.fourPinFanConnectorCount != null &&
-			config.controlboard.fourPinFanConnectorCount > 1 &&
-			config.controllerFan?.id !== '4pin-dedicated')
+		// Boards with water cooling support reserve their 4-pin headers for the pump and radiator fan.
+		config?.controlboard?.supportsWaterCooling !== true &&
+		((config?.controlboard?.fourPinFanConnectorCount != null && config.controlboard.fourPinFanConnectorCount > 2) ||
+			(config?.controlboard?.fourPinFanConnectorCount != null &&
+				config.controlboard.fourPinFanConnectorCount > 1 &&
+				config.controllerFan?.id !== '4pin-dedicated'))
 	) {
 		fans.push({
 			id: '4pin-dedicated' as const,
 			title: 'Digital PWM on 4-pin port',
 			badge: [{ color: 'purple', children: config?.controlboard?.name ?? 'Control Board' }],
+		});
+	}
+	if (config?.controlboard?.supportsWaterCooling === true) {
+		fans.push({
+			id: 'water-cooling' as const,
+			title: 'Water cooling (pump + radiator)',
+			badge: [{ color: 'purple', children: config.controlboard.name }],
 		});
 	}
 	if (toolheadConfig?.toolboard != null) {

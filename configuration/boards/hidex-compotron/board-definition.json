@@ -21,6 +21,7 @@
 	"alternativePT1000Resistor": 2195,
 	"supportsNativeIdex": true,
 	"fourPinFanZeroSpeedPwmHigh": true,
+	"supportsWaterCooling": true,
 	"hasQuirksFiles": true,
 	"dfu": {
 		"flashDevice": "0483:df11",
