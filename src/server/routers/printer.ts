@@ -324,6 +324,17 @@ export const deserializeToolheadConfiguration = async (
 	return ToolheadConfiguration.parse(res);
 };
 
+/**
+ * Finds the saved option by id. If an option was saved but is no longer available (e.g. because the
+ * board definition changed), falls back to the first available option so the configuration stays editable.
+ */
+const findSavedOptionOrFallback = <T extends { id: string }>(options: T[], savedId?: string | null): T | undefined => {
+	if (savedId == null) {
+		return undefined;
+	}
+	return options.find((o) => o.id === savedId) ?? options[0];
+};
+
 export const deserializePartialToolheadConfiguration = async (
 	config: SerializedPartialToolheadConfiguration,
 	printerConfig: SerializedPartialPrinterConfiguration,
@@ -358,14 +369,20 @@ export const deserializePartialToolheadConfiguration = async (
 		yAccelerometer: yAccelerometerOptions({ controlboard }, { toolboard }, hasBeacon).find(
 			(a) => a.id === config?.yAccelerometer,
 		),
-		partFan: partFanOptions(
-			{ controlboard },
-			{ toolboard, axis: config?.axis ?? PrinterAxis.x, toolNumber: config?.toolNumber },
-		).find((f) => f.id === config?.partFan),
-		hotendFan: hotendFanOptions(
-			{ controlboard },
-			{ toolboard, axis: config?.axis ?? PrinterAxis.x, toolNumber: config?.toolNumber },
-		).find((f) => f.id === config?.hotendFan),
+		partFan: findSavedOptionOrFallback(
+			partFanOptions(
+				{ controlboard },
+				{ toolboard, axis: config?.axis ?? PrinterAxis.x, toolNumber: config?.toolNumber },
+			),
+			config?.partFan,
+		),
+		hotendFan: findSavedOptionOrFallback(
+			hotendFanOptions(
+				{ controlboard },
+				{ toolboard, axis: config?.axis ?? PrinterAxis.x, toolNumber: config?.toolNumber },
+			),
+			config?.hotendFan,
+		),
 		filamentSensor:
 			config?.filamentSensor == null
 				? undefined
