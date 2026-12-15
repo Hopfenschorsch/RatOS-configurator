@@ -1057,8 +1057,17 @@ export const constructKlipperConfigHelpers = async (
 				result.push(
 					`variable_default_toolhead: ${probeTool}                             # the toolhead with the z-probe, 0=left 1=right toolhead`,
 				);
-				const firstADXL = `${utils.getToolhead(0).getXAccelerometer()?.accelerometerType ?? 'adxl345'} ${utils.getToolhead(0).getYAccelerometerName()}`;
-				const secondADXL = `${utils.getToolhead(1).getXAccelerometer()?.accelerometerType ?? 'adxl345'} ${utils.getToolhead(1).getYAccelerometerName()}`;
+				// Klipper object name of the toolhead's accelerometer, as used by TEST_RESONANCES CHIPS=...
+				// Beacon registers as "beacon", other chips as "<type> <name>". Empty means the default chip.
+				const accelChipName = (tool: 0 | 1) => {
+					const accel = utils.getAccelWithType(utils.getToolhead(tool).getXAccelerometerName());
+					if (accel == null) {
+						return '';
+					}
+					return accel.type === 'beacon' ? 'beacon' : `${accel.type} ${accel.name}`;
+				};
+				const firstADXL = accelChipName(0);
+				const secondADXL = accelChipName(1);
 				result.push(`variable_adxl_chip: ["${firstADXL}", "${secondADXL}"]           # toolheads adxl chip names`);
 				result.push(`variable_toolchange_travel_speed: ${this.getMacroTravelSpeed()}     # parking travel speed`);
 				result.push(`variable_toolchange_travel_accel: ${this.getMacroTravelAccel()}     # parking travel accel`);
