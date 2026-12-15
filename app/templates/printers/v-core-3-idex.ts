@@ -147,7 +147,7 @@ ${helper.renderUserStepperSections({
 		limits: (margin) => ({
 			min: 0 - margin.min,
 			max: config.size.y + margin.max,
-			endstop: config.size.y + margin.max,
+			endstop: 0 - margin.min, // Y endstop at the front (Y=0), matching the size specific cfg files
 		}),
 	},
 	y1: {
