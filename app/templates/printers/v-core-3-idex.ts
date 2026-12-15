@@ -122,7 +122,7 @@ variable_pause_print_park_in: "back"
 
 ${helper.renderUserStepperSections({
 	x: {
-		directionInverted: false,
+		directionInverted: true,
 		rotationComment: '40 for 20 tooth 2GT pulleys, 32 for 16 tooth 2GT pulleys',
 		limits: (margin) => ({
 			min: 0 - margin.min,
@@ -132,7 +132,7 @@ ${helper.renderUserStepperSections({
 		additionalLines: [],
 	},
 	dual_carriage: {
-		directionInverted: false,
+		directionInverted: true,
 		rotationComment: '40 for 20 tooth 2GT pulleys, 32 for 16 tooth 2GT pulleys',
 		limits: (margin) => ({
 			min: 0,
@@ -142,7 +142,7 @@ ${helper.renderUserStepperSections({
 		safeDistance: 60,
 	},
 	y: {
-		directionInverted: true,
+		directionInverted: false,
 		rotationComment: '40 for 20 tooth 2GT pulleys, 32 for 16 tooth 2GT pulleys',
 		limits: (margin) => ({
 			min: 0 - margin.min,
@@ -151,11 +151,11 @@ ${helper.renderUserStepperSections({
 		}),
 	},
 	y1: {
-		directionInverted: false,
+		directionInverted: true,
 		rotationComment: '40 for 20 tooth 2GT pulleys, 32 for 16 tooth 2GT pulleys',
 	},
 	z: {
-		directionInverted: true,
+		directionInverted: false,
 		rotationComment: '4 for TR8*4 lead screws',
 		limits: {
 			min: 0,
@@ -163,11 +163,11 @@ ${helper.renderUserStepperSections({
 		},
 	},
 	z1: {
-		directionInverted: true,
+		directionInverted: false,
 		rotationComment: '4 for TR8*4 lead screws',
 	},
 	z2: {
-		directionInverted: true,
+		directionInverted: false,
 		rotationComment: '4 for TR8*4 lead screws',
 	},
 	extruder: {
