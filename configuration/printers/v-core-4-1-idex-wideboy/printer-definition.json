@@ -1,7 +1,7 @@
 {
 	"$schema": "../printer-definition.schema.json",
 	"name": "V-Core 4.1 IDEX Wideboy",
-	"description": "V-Core 4.1 IDEX with the 140mm wider X axis of the V-Core 3.1 IDEX \"Wide Boy\" (70mm extra parking space per side)",
+	"description": "V-Core 4.1 IDEX with the 140mm wider X axis of the V-Core 3.1 IDEX \"Wide Boy\" (70mm extra parking space per side) and 30mm longer Y rails (extra travel at the front)",
 	"manufacturer": "Rat Rig",
 	"releaseDate": "2042-05-25",
 	"documentationLink": "https://docs.ratrig.com/v-core-4-0/build-guide",
@@ -31,7 +31,7 @@
 			130.6
 		],
 		"y": [
-			14.35,
+			44.35,
 			33.65
 		]
 	},
