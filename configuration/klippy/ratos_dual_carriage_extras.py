@@ -38,8 +38,9 @@ class RatOSDualCarriageExtras:
 		self.ratos = self.printer.lookup_object('ratos')
 		self.gm_ratos = self.printer.lookup_object('gcode_macro RatOS')
 		self.dual_carriage = self.printer.lookup_object("dual_carriage")
-		self.dc_axis_index = self.dual_carriage.axis
-		self.dc_axis_name = {0: 'x', 1: 'y'}[self.dual_carriage.axis]
+		# Klipper supports dual carriages on more than one axis, RatOS only uses a single one.
+		self.dc_axis_index = self.dual_carriage.get_axes()[0]
+		self.dc_axis_name = {0: 'x', 1: 'y'}[self.dc_axis_index]
 
 		self._register_commands()
 		self._register_command_overrides()
@@ -54,8 +55,8 @@ class RatOSDualCarriageExtras:
 		self.gcode.register_command('RESET_Y_MAX_ADJUSTMENT', self.cmd_RESET_Y_MAX_ADJUSTMENT, desc=self.desc_RESET_Y_MAX_ADJUSTMENT)
 
 	def _register_command_overrides(self):
+		self._original_set_dual_carriage_cmd = self._override_command('SET_DUAL_CARRIAGE', self.override_SET_DUAL_CARRIAGE, desc_suffix=self.desc_suffix_SET_DUAL_CARRIAGE)
 		if self.auto_align_on_mode_change:
-			self._original_set_dual_carriage_cmd = self._override_command('SET_DUAL_CARRIAGE', self.override_SET_DUAL_CARRIAGE, desc_suffix=self.desc_suffix_SET_DUAL_CARRIAGE)
 			logging.info(f"{self.name}: auto_align_on_mode_change is enabled: toolhead will be aligned to kinematic position on {self.dc_axis_name.upper()} axis before changing dual carriage mode to prevent {self.dc_axis_name}-offset drift. Use SKIP_ALIGN=1 with SET_DUAL_CARRIAGE to skip the alignment if needed.")
 		else:
 			logging.info(f"{self.name}: auto_align_on_mode_change is disabled: toolhead will not be automatically aligned to kinematic position before changing dual carriage mode. This may result in {self.dc_axis_name}-offset drift between toolheads. Use auto_align_on_mode_change: True to enable automatic alignment.")
@@ -90,7 +91,29 @@ class RatOSDualCarriageExtras:
 		skip_align = gcmd.get('SKIP_ALIGN', '').lower() in ('true', 'yes', '1')
 		if self.auto_align_on_mode_change and not skip_align:
 			self._align_to_kinematic_position(self.dc_axis_name)
+		self._ensure_first_carriage_is_primary(gcmd)
 		self._original_set_dual_carriage_cmd(gcmd)
+
+	def _ensure_first_carriage_is_primary(self, gcmd):
+		"""
+		Klipper v0.13 and earlier implicitly made the first carriage PRIMARY when the second carriage was switched
+		to COPY or MIRROR mode. Newer versions raise an error instead if the second carriage is currently PRIMARY.
+		RatOS macros and existing user macros rely on the earlier behaviour, so preserve it here.
+		"""
+		if gcmd.get('MODE', 'PRIMARY').upper() not in ('COPY', 'MIRROR'):
+			return
+		second_dc_rail = list(self.dual_carriage.dc_rails.values())[1]
+		if gcmd.get('CARRIAGE', '').strip() not in ('1', second_dc_rail.rail.get_name(short=True)):
+			return
+		if self.dual_carriage.get_primary_rail(self.dc_axis_index) is not second_dc_rail.rail:
+			return
+		kin = self.printer.lookup_object('toolhead').get_kinematics()
+		curtime = self.printer.get_reactor().monotonic()
+		if self.dc_axis_name not in kin.get_status(curtime)['homed_axes']:
+			# Let the original command report the error, without having changed any state.
+			return
+		self._original_set_dual_carriage_cmd(self.gcode.create_gcode_command(
+			'SET_DUAL_CARRIAGE', 'SET_DUAL_CARRIAGE CARRIAGE=0 MODE=PRIMARY', {'CARRIAGE': '0', 'MODE': 'PRIMARY'}))
 
 	def _align_to_kinematic_position(self, axis_name):
 		"""

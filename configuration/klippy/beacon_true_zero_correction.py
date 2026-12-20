@@ -188,8 +188,8 @@ class BeaconTrueZeroCorrection:
 				f.write(f"# Zero XY Position: {zero_xy_position[0]:.3f}, {zero_xy_position[1]:.3f}\n")
 				f.write(f"# Range X: {range_x[0]:.3f} to {range_x[1]:.3f}, Range Y: {range_y[0]:.3f} to {range_y[1]:.3f}\n")
 
-				def cb(_, positions):
-					f.write(','.join(str(p[2]) for p in positions) + '\n')
+				def cb(positions):
+					f.write(','.join(str(p.test_z) for p in positions) + '\n')
 					f.flush()
 					return 'done'
 
@@ -245,7 +245,7 @@ class BeaconTrueZeroCorrection:
 	def _get_nozzle_diameter(self):
 		extruder_name = 'extruder'
 
-		if self.dual_carriage and self.dual_carriage.dc[1].mode.lower() == 'primary':
+		if self.dual_carriage and self.dual_carriage.get_status()['carriage_1'] == 'PRIMARY':
 			extruder_name = 'extruder1'
 
 		extruder = self.printer.lookup_object(extruder_name)
@@ -405,8 +405,9 @@ class ProbingSession:
 		else:
 			raise ValueError('Internal error: unexpected value for _finalize_result')
 
-	def _probe_finalize(self, _, positions):
-		zvals = [p[2] for p in positions]
+	def _probe_finalize(self, positions):
+		# Use the raw toolhead z at trigger, without any probe offset applied.
+		zvals = [p.test_z for p in positions]
 		logging.info(f'{self.tzc.name}: probed z-values: {", ".join(f"{z:.6f}" for z in zvals)}')
 		good = [z for z in zvals if z < self.tzc.z_rejection_threshold and z > self.tzc.low_z_rejection_threshold]
 		self._samples.extend(good)

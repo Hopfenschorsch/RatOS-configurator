@@ -169,7 +169,7 @@ readonly DEPRECATED_FORK_URLS=(
 	"https://github.com/Rat-OS/klipper.git" # upstream RatOS fork, migrated to the Hopfenschorsch fork
 )
 readonly RATOS_FORK_REMOTE="ratos-fork"
-readonly TARGET_BRANCH="master"
+readonly TARGET_BRANCH="klipper-v0.14"
 readonly MOONRAKER_CONF_PATH="$SCRIPT_DIR/../moonraker.conf"
 
 # extract_target_commit_from_moonraker() - Dynamically extracts klipper pinned_commit from moonraker.conf
